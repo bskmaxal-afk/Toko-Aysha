@@ -297,3 +297,135 @@ p {
     font-size: 0.72rem !important;
   }
 }
+
+/* ==========================================================================
+   ORIENTAL MERCHANT INSPIRED EDITORIAL DESIGN SYSTEM (TOKO AYSHA PALETTE)
+   ========================================================================== */
+
+/* Dark Slate Stone Textured Background (Hero & Inner Page Headers) */
+.editorial-dark-bg {
+  background-color: var(--color-editorial-dark);
+  background-image:
+    radial-gradient(ellipse at 20% 25%, rgba(123, 17, 26, 0.24) 0%, transparent 55%),
+    radial-gradient(ellipse at 82% 72%, rgba(255, 255, 255, 0.045) 0%, transparent 48%),
+    radial-gradient(circle at 48% 45%, rgba(75, 80, 86, 0.22) 0%, transparent 65%),
+    repeating-linear-gradient(125deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 2px, transparent 2px, transparent 11px),
+    linear-gradient(165deg, #222327 0%, #19181B 52%, #131114 100%);
+  color: #FFFFFF;
+}
+
+/* Subtle Warm Wood Table Surface Along Hero Bottom Edge */
+.editorial-wood-ledge {
+  height: 46px;
+  width: 100%;
+  background-color: #B49473;
+  background-image:
+    linear-gradient(180deg, rgba(22, 16, 14, 0.35) 0%, rgba(22, 16, 14, 0.05) 35%, rgba(255, 255, 255, 0.08) 100%),
+    repeating-linear-gradient(90deg, rgba(90, 62, 36, 0.14) 0px, rgba(90, 62, 36, 0.14) 1px, transparent 1px, transparent 160px),
+    repeating-linear-gradient(180deg, rgba(110, 78, 48, 0.08) 0px, rgba(110, 78, 48, 0.08) 2px, transparent 2px, transparent 7px),
+    linear-gradient(90deg, #C3A484 0%, #A98664 38%, #BE9D7C 72%, #9F7C5A 100%);
+  border-top: 1px solid rgba(255, 238, 214, 0.22);
+  box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.28);
+}
+
+/* Subtle Marble Textured Light Canvas (Featured Products Carousel Section) */
+.editorial-marble-bg {
+  background-color: #FBFBFB;
+  background-image:
+    linear-gradient(118deg, rgba(226, 229, 233, 0.42) 0%, rgba(255, 255, 255, 0) 24%, rgba(215, 220, 226, 0.34) 38%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(65deg, rgba(255, 255, 255, 0) 40%, rgba(222, 225, 230, 0.36) 52%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #FFFFFF 0%, #F7F7F8 100%);
+}
+
+/* Cool Light Gray Canvas (Our Brands Section) */
+.editorial-brands-bg {
+  background-color: var(--color-editorial-gray);
+}
+
+/* Signature Downward-Notched Taupe-Burgundy Filter Bar */
+.editorial-notch-bar {
+  position: relative;
+  background-color: var(--color-editorial-taupe);
+  color: #FFFFFF;
+}
+
+.editorial-notch-bar::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 28px solid transparent;
+  border-right: 28px solid transparent;
+  border-top: 18px solid var(--color-editorial-taupe);
+  z-index: 2;
+}
+
+/* Editorial Sharp/Clean Card Tile */
+.editorial-tile {
+  background-color: #FFFFFF;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.055);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.editorial-tile:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(123, 17, 26, 0.11);
+  border-color: rgba(123, 17, 26, 0.25);
+}
+
+/* Editorial Nav Links over Dark Header */
+.editorial-nav-link {
+  position: relative;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.92rem;
+  font-weight: 500;
+  padding: 0.55rem 0;
+  transition: color 0.18s ease;
+  white-space: nowrap;
+}
+
+.editorial-nav-link:hover,
+.editorial-nav-link.active {
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.editorial-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background-color: var(--color-primary);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.2s ease;
+}
+
+.editorial-nav-link:hover::after,
+.editorial-nav-link.active::after {
+  transform: scaleX(1);
+}
+
+/* Animations */
+@keyframes slideDownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

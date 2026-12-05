@@ -1,268 +1,253 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ShoppingBasket, MapPin, Clock, Phone, Mail, ArrowUpRight } from 'lucide-react';
+import { ArrowUp, MapPin, Phone, Mail, ShieldCheck } from 'lucide-react';
 import { storeConfig } from '../data/storeConfig';
-import { categories } from '../data/categories';
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
-    <footer 
+    <footer
       style={{
-        backgroundColor: '#FFFFFF',
-        borderTop: '1px solid var(--color-border)',
-        marginTop: 'auto'
+        backgroundColor: 'var(--color-editorial-footer)',
+        color: '#FFFFFF',
+        position: 'relative',
+        marginTop: 'auto',
       }}
     >
-      {/* Top Footer Grid */}
-      <div className="container" style={{ paddingTop: 'var(--space-16)', paddingBottom: 'var(--space-12)' }}>
-        <div 
+      {/* Back-to-top square maroon anchor button (Matching Oriental Merchant bottom-right square ↑) */}
+      <div className="container" style={{ position: 'relative' }}>
+        <button
+          type="button"
+          onClick={scrollToTop}
+          aria-label="Back to top"
+          style={{
+            position: 'absolute',
+            right: 'var(--space-6)',
+            top: '-42px',
+            width: '42px',
+            height: '42px',
+            backgroundColor: 'var(--color-primary)',
+            color: '#FFFFFF',
+            border: 'none',
+            borderRadius: '2px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)',
+            transition: 'background-color 0.18s ease',
+            zIndex: 5,
+          }}
+          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-primary-hover)')}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-primary)')}
+        >
+          <ArrowUp size={18} strokeWidth={2.5} />
+        </button>
+      </div>
+
+      {/* Main Charcoal Editorial Footer Content */}
+      <div
+        className="container"
+        style={{
+          paddingTop: '3.5rem',
+          paddingBottom: '2.75rem',
+        }}
+      >
+        <div
+          className="editorial-footer-grid"
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: 'var(--space-10)'
+            gridTemplateColumns: '1.15fr 2fr',
+            gap: 'var(--space-10)',
+            alignItems: 'start',
           }}
         >
-          {/* Col 1: Store Brand */}
-          <div style={{ maxWidth: '340px' }}>
-            <Link 
-              to="/" 
+          {/* Left: Official Toko Aysha Seal Badge + Copyright */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+            <Link
+              to="/"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.75rem',
+                gap: '0.85rem',
                 textDecoration: 'none',
-                marginBottom: 'var(--space-4)'
+                width: 'fit-content',
               }}
             >
-              <img 
-                src="/images/brand/logo.jpg" 
-                alt="Toko Aysha Asian Market Logo" 
+              <div
                 style={{
-                  width: '42px',
-                  height: '42px',
-                  objectFit: 'contain',
-                  borderRadius: 'var(--radius-md)',
                   backgroundColor: '#FFFFFF',
-                  border: '1.5px solid var(--color-border)',
-                  padding: '2px',
-                  boxShadow: 'var(--shadow-sm)'
+                  padding: '4px',
+                  borderRadius: '4px',
+                  border: '1.5px solid var(--color-accent)',
+                  width: '58px',
+                  height: '58px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: '0 4px 14px rgba(0, 0, 0, 0.35)',
                 }}
-              />
+              >
+                <img
+                  src="/images/brand/logo.jpg"
+                  alt="Toko Aysha Asian Market Logo"
+                  style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                />
+              </div>
               <div>
-                <span 
+                <span
                   style={{
                     fontFamily: 'var(--font-family-heading)',
                     fontSize: '1.25rem',
                     fontWeight: 800,
-                    color: 'var(--color-primary)',
-                    letterSpacing: '-0.02em',
+                    color: '#FFFFFF',
                     display: 'block',
-                    lineHeight: 1
+                    lineHeight: 1.1,
                   }}
                 >
                   Toko Aysha
                 </span>
-                <span 
+                <span
                   style={{
-                    fontSize: '0.65rem',
+                    fontSize: '0.68rem',
                     fontWeight: 700,
+                    letterSpacing: '0.12em',
                     textTransform: 'uppercase',
-                    letterSpacing: '0.08em',
-                    color: 'var(--color-accent)'
+                    color: '#FDE68A',
                   }}
                 >
-                  Asian Market
+                  Asian Market • Athens
                 </span>
               </div>
             </Link>
 
-            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-secondary)', marginBottom: 'var(--space-4)' }}>
-              {storeConfig.shortDescription}
-            </p>
-
-            <div 
+            <p
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                backgroundColor: 'var(--color-bg)',
-                padding: '0.4rem 0.85rem',
-                borderRadius: 'var(--radius-full)',
-                fontSize: 'var(--text-xs)',
-                fontWeight: 600,
-                color: 'var(--color-accent)'
+                fontSize: '0.82rem',
+                color: 'rgba(255, 255, 255, 0.68)',
+                lineHeight: 1.6,
+                maxWidth: '320px',
               }}
             >
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--color-accent)' }}></span>
-              100% Authentic Asian Groceries
+              {storeConfig.businessType} • {storeConfig.certification}. Authentic Asian & Indonesian pantry staples in the heart of Athens.
+            </p>
+
+            <div style={{ fontSize: '0.76rem', color: 'rgba(255, 255, 255, 0.55)' }}>
+              © {new Date().getFullYear()} {storeConfig.storeName}. All rights reserved.
             </div>
           </div>
 
-          {/* Col 2: Quick Links */}
-          <div>
-            <h4 style={{ fontSize: 'var(--text-base)', fontWeight: 700, marginBottom: 'var(--space-4)' }}>
-              Explore
-            </h4>
-            <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-              <li>
-                <Link to="/" style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-secondary)' }}>
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link to="/products" style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-secondary)' }}>
-                  All Products
-                </Link>
-              </li>
-              <li>
-                <Link to="/products?origin=imported" style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-secondary)' }}>
-                  Asian Imports
-                </Link>
-              </li>
-              <li>
-                <Link to="/about" style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-secondary)' }}>
-                  About Toko Aysha
-                </Link>
-              </li>
-              <li>
-                <Link to="/visit-us" style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-secondary)' }}>
-                  Store Location & Hours
-                </Link>
-              </li>
-            </ul>
-          </div>
+          {/* Right: Clean 3-Column x 2-Row Editorial Link Matrix + Store Details */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+            <div
+              className="editorial-footer-links"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, minmax(130px, 1fr))',
+                gap: '1.25rem 2rem',
+              }}
+            >
+              <Link
+                to="/visit-us"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  fontSize: '0.9rem',
+                  fontWeight: 600,
+                  color: '#FFFFFF',
+                }}
+              >
+                <MapPin size={15} style={{ color: '#FDE68A' }} />
+                <span>Athens Flagship</span>
+              </Link>
 
-          {/* Col 3: Categories */}
-          <div>
-            <h4 style={{ fontSize: 'var(--text-base)', fontWeight: 700, marginBottom: 'var(--space-4)' }}>
-              Top Categories
-            </h4>
-            <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-              {categories.slice(0, 5).map((cat) => (
-                <li key={cat.id}>
-                  <Link 
-                    to={`/products?category=${cat.id}`}
-                    style={{ 
-                      fontSize: 'var(--text-sm)', 
-                      color: 'var(--color-text-secondary)',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.35rem'
-                    }}
-                  >
-                    <span>{cat.name}</span>
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link 
-                  to="/products"
-                  style={{ 
-                    fontSize: 'var(--text-xs)', 
-                    fontWeight: 700, 
-                    color: 'var(--color-primary)',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.25rem',
-                    marginTop: '0.25rem'
-                  }}
-                >
-                  View all 8 categories
-                  <ArrowUpRight size={13} />
-                </Link>
-              </li>
-            </ul>
-          </div>
+              <Link to="/products" style={{ fontSize: '0.9rem', fontWeight: 600, color: '#FFFFFF' }}>
+                Our Products
+              </Link>
 
-          {/* Col 4: Store Visit & Contact */}
-          <div>
-            <h4 style={{ fontSize: 'var(--text-base)', fontWeight: 700, marginBottom: 'var(--space-4)' }}>
-              Store Info
-            </h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-              <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'flex-start' }}>
-                <MapPin size={18} style={{ color: 'var(--color-primary)', flexShrink: 0, marginTop: '2px' }} />
-                <div>
-                  <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--color-text-main)' }}>
-                    Physical Store
-                  </div>
-                  <a 
-                    href={storeConfig.location.googleMapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-secondary)', textDecoration: 'none' }}
-                    title="Open TOKO AYSHA in Google Maps"
-                  >
-                    {storeConfig.location.isConfigured 
-                      ? `${storeConfig.location.addressLine1}, Amerikis Square, ${storeConfig.location.city}` 
-                      : storeConfig.location.displayPlaceholder}
-                  </a>
-                </div>
-              </div>
+              <Link to="/about" style={{ fontSize: '0.9rem', fontWeight: 600, color: '#FFFFFF' }}>
+                About Us
+              </Link>
 
-              <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'flex-start' }}>
-                <Clock size={18} style={{ color: 'var(--color-accent)', flexShrink: 0, marginTop: '2px' }} />
-                <div>
-                  <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--color-text-main)' }}>
-                    Opening Hours
-                  </div>
-                  <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-secondary)' }}>
-                    {storeConfig.operatingHours.isConfigured 
-                      ? storeConfig.operatingHours.schedule[0].hours
-                      : 'Mon – Sat: 10:00 AM – 7:00 PM (Details on Visit Us)'}
-                  </div>
-                </div>
-              </div>
+              <Link to="/visit-us#inquiry" style={{ fontSize: '0.9rem', fontWeight: 600, color: '#FFFFFF' }}>
+                Contact Us
+              </Link>
 
-              <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'flex-start' }}>
-                <Mail size={18} style={{ color: 'var(--color-primary)', flexShrink: 0, marginTop: '2px' }} />
-                <div>
-                  <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--color-text-main)' }}>
-                    Contact Email
-                  </div>
-                  <a 
-                    href={`mailto:${storeConfig.contact.email}`} 
-                    style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-secondary)', textDecoration: 'none' }}
-                  >
-                    {storeConfig.contact.email}
-                  </a>
-                </div>
-              </div>
+              <Link to="/brands" style={{ fontSize: '0.9rem', fontWeight: 600, color: '#FFFFFF' }}>
+                Our Brands
+              </Link>
+
+              <Link to="/wholesale" style={{ fontSize: '0.9rem', fontWeight: 600, color: '#FFFFFF' }}>
+                Wholesale & Partnering
+              </Link>
+            </div>
+
+            {/* Verified Physical Store Bar */}
+            <div
+              style={{
+                paddingTop: '1.25rem',
+                borderTop: '1px solid rgba(255, 255, 255, 0.12)',
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                gap: '1.25rem 2rem',
+                fontSize: '0.8rem',
+                color: 'rgba(255, 255, 255, 0.78)',
+              }}
+            >
+              <a
+                href={storeConfig.location.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: 'rgba(255, 255, 255, 0.85)' }}
+              >
+                <MapPin size={14} style={{ color: '#FDE68A' }} />
+                <span>
+                  {storeConfig.location.addressLine1}, {storeConfig.location.postalCode} {storeConfig.location.city},{' '}
+                  {storeConfig.location.country}
+                </span>
+              </a>
+
+              <a
+                href={`tel:${storeConfig.contact.phone.replace(/[^+\d]/g, '')}`}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: 'rgba(255, 255, 255, 0.85)' }}
+              >
+                <Phone size={14} style={{ color: '#FDE68A' }} />
+                <span>{storeConfig.contact.phone}</span>
+              </a>
+
+              <a
+                href={`mailto:${storeConfig.contact.email}`}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: 'rgba(255, 255, 255, 0.85)' }}
+              >
+                <Mail size={14} style={{ color: '#FDE68A' }} />
+                <span>{storeConfig.contact.email}</span>
+              </a>
+
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: '#86EFAC', fontWeight: 600 }}>
+                <ShieldCheck size={14} />
+                <span>{storeConfig.certification}</span>
+              </span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Bottom Copyright Bar */}
-      <div 
-        style={{
-          borderTop: '1px solid var(--color-border)',
-          backgroundColor: 'var(--color-bg)'
-        }}
-      >
-        <div 
-          className="container"
-          style={{
-            paddingTop: 'var(--space-4)',
-            paddingBottom: 'var(--space-4)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 'var(--space-3)'
-          }}
-        >
-          <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-secondary)' }}>
-            © {currentYear} <strong>Toko Aysha</strong>. All rights reserved. Authentic Indonesian Groceries.
-          </div>
-          <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-secondary)', display: 'flex', gap: 'var(--space-4)' }}>
-            <Link to="/products" style={{ color: 'var(--color-text-secondary)' }}>Products Catalog</Link>
-            <Link to="/visit-us" style={{ color: 'var(--color-text-secondary)' }}>Location & Directions</Link>
-          </div>
-        </div>
-      </div>
+      <style>{`
+        @media (max-width: 820px) {
+          .editorial-footer-grid {
+            grid-template-columns: 1fr !important;
+            gap: 2rem !important;
+          }
+          .editorial-footer-links {
+            grid-template-columns: repeat(2, 1fr) !important;
+          }
+        }
+      `}</style>
     </footer>
   );
 }

@@ -10,36 +10,37 @@ export default function AnnouncementBar() {
   if (!config.enabled || !isVisible) return null;
 
   return (
-    <div 
+    <div
       className="announcement-bar"
       style={{
         backgroundColor: 'var(--color-primary)',
-        color: 'var(--color-text-inverse)',
-        fontSize: 'var(--text-xs)',
+        color: '#FFFFFF',
+        fontSize: '0.75rem',
         fontWeight: 600,
-        padding: '0.45rem var(--space-4)',
+        padding: '0.45rem 2.5rem 0.45rem var(--space-4)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         position: 'relative',
         zIndex: 100,
-        letterSpacing: '0.01em'
+        letterSpacing: '0.015em',
+        borderBottom: '1px solid rgba(154, 111, 36, 0.35)',
       }}
     >
-      <div 
+      <div
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: 'var(--space-2)',
+          gap: '0.5rem',
           textAlign: 'center',
           flexWrap: 'wrap',
-          justifyContent: 'center'
+          justifyContent: 'center',
         }}
       >
-        <Sparkles size={14} style={{ color: '#FCD34D', flexShrink: 0 }} />
+        <Sparkles size={13} style={{ color: '#FDE68A', flexShrink: 0 }} />
         <span>{config.message}</span>
         {config.linkUrl && config.linkText && (
-          <Link 
+          <Link
             to={config.linkUrl}
             style={{
               display: 'inline-flex',
@@ -49,29 +50,30 @@ export default function AnnouncementBar() {
               textDecoration: 'underline',
               textUnderlineOffset: '2px',
               fontWeight: 700,
-              marginLeft: '0.35rem'
+              marginLeft: '0.25rem',
             }}
           >
-            {config.linkText}
+            <span>{config.linkText}</span>
             <ArrowRight size={12} />
           </Link>
         )}
       </div>
 
       <button
+        type="button"
         onClick={() => setIsVisible(false)}
         aria-label="Dismiss announcement"
         style={{
           position: 'absolute',
-          right: '1rem',
+          right: '0.85rem',
           background: 'none',
           border: 'none',
           color: 'rgba(255, 255, 255, 0.75)',
           cursor: 'pointer',
-          padding: '0.2rem',
+          padding: '0.25rem',
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center'
+          justifyContent: 'center',
         }}
       >
         <X size={14} />

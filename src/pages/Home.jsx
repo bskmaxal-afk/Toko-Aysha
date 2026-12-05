@@ -1,640 +1,754 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  ArrowRight, 
-  Sparkles, 
-  Store, 
-  ShieldCheck, 
-  ShoppingBag,
-  Flame,
-  Search,
-  Globe2
+import {
+  ChevronLeft,
+  ChevronRight,
+  ArrowRight,
+  CheckCircle2,
+  ShieldCheck,
+  Store,
+  Globe2,
+  Handshake,
 } from 'lucide-react';
 import Hero from '../components/Hero';
-import SectionHeading from '../components/SectionHeading';
 import CategoryGrid from '../components/CategoryGrid';
-import ProductGrid from '../components/ProductGrid';
 import ProductDetailModal from '../components/ProductDetailModal';
 import StoreInfo from '../components/StoreInfo';
-import { getPublishedProducts, fetchPublishedProducts } from '../services/productService';
-import { categories } from '../data/categories';
+import ProductImage from '../components/ProductImage';
+import { useCatalogData } from '../hooks/useCatalogData';
+import { extractBrandsFromProducts } from '../utils/brandUtils';
+import { getCountryFlag } from '../utils/countryFlags';
 import { storeConfig } from '../data/storeConfig';
 
-const REGION_CARDS = [
-  {
-    id: 'Indonesia',
-    name: 'Indonesian Favorites',
-    flag: '🇮🇩',
-    count: 125,
-    tagline: 'Indomie, Bango, Sambal ABC & Kerupuk',
-    link: '/products?origin=Indonesia',
-    bg: '#FAF2F3',
-    border: '#F3D2D5'
-  },
-  {
-    id: 'South Korea',
-    name: 'Korean Ramyun & Noodles',
-    flag: '🇰🇷',
-    count: 10,
-    tagline: 'Samyang Buldak, Shin Ramyun & Chapagetti',
-    link: '/products?origin=South+Korea',
-    bg: '#EFF6FF',
-    border: '#BFDBFE'
-  },
-  {
-    id: 'Thailand',
-    name: 'Thai Essentials & Sauces',
-    flag: '🇹🇭',
-    count: 9,
-    tagline: 'Aroy-D Coconut Milk, Sriracha & Wai Wai',
-    link: '/products?origin=Thailand',
-    bg: '#F0FDF4',
-    border: '#BBF7D0'
-  },
-  {
-    id: 'China',
-    name: 'Traditional Glass Vermicelli',
-    flag: '🇨🇳',
-    count: 1,
-    tagline: 'Longkou Dragon Brand Mung Bean Vermicelli',
-    link: '/products?origin=China',
-    bg: '#FEFCE8',
-    border: '#FEF08A'
-  }
-];
-
 export default function Home() {
+  const { products, categories, loading } = useCatalogData();
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [previewCategory, setPreviewCategory] = useState('all');
-  const [previewOrigin, setPreviewOrigin] = useState('all');
-  const [previewSearch, setPreviewSearch] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [products, setProducts] = useState(() => getPublishedProducts());
+  const [featuredPage, setFeaturedPage] = useState(0);
+  const brandTrackRef = useRef(null);
 
-  useEffect(() => {
-    setLoading(true);
-    fetchPublishedProducts()
-      .then((prods) => setProducts(prods || []))
-      .finally(() => setLoading(false));
-  }, []);
+  // Extract real dynamic brands from Toko Aysha's active product catalog
+  const brands = useMemo(() => extractBrandsFromProducts(products), [products]);
 
-  // 1. Featured Products (Customer Favorites - ~8 items across origins)
-  const customerFavorites = useMemo(() => {
-    const featured = products.filter(p => p.featured);
-    return featured.length > 0 ? featured.slice(0, 8) : products.slice(0, 8);
+  // Pick featured items (fallback gracefully to first items if none marked featured)
+  const featuredProducts = useMemo(() => {
+    const flagged = products.filter((p) => p.featured);
+    const pool = flagged.length >= 6 ? flagged : products;
+    return pool.slice(0, 12);
   }, [products]);
 
-  // Dynamic origin counts
-  const originCounts = useMemo(() => {
-    const counts = {};
+  // 3-column pagination for Featured Products carousel (matching Oriental Merchant's 3-col showcase)
+  const itemsPerView = 3;
+  const maxFeaturedPage = Math.max(0, Math.ceil(featuredProducts.length / itemsPerView) - 1);
+  const currentFeaturedSlice = featuredProducts.slice(
+    featuredPage * itemsPerView,
+    featuredPage * itemsPerView + itemsPerView
+  );
+
+  // Origin breakdown from live catalog
+  const regionStats = useMemo(() => {
+    const map = {
+      Indonesia: { count: 0, tagline: 'Indomie, Bango, ABC Sambal & Kerupuk' },
+      'South Korea': { count: 0, tagline: 'Samyang Buldak, Shin Ramyun & Chapagetti' },
+      Thailand: { count: 0, tagline: 'Aroy-D Coconut Milk, Sriracha & Wai Wai' },
+      China: { count: 0, tagline: 'Longkou Vermicelli & Culinary Staples' },
+    };
+
     products.forEach((p) => {
-      const orig = p.origin || '';
-      counts[orig] = (counts[orig] || 0) + 1;
+      const orig = (p.origin || '').toLowerCase();
+      if (orig.includes('indonesia')) map.Indonesia.count += 1;
+      else if (orig.includes('korea')) map['South Korea'].count += 1;
+      else if (orig.includes('thai')) map.Thailand.count += 1;
+      else if (orig.includes('china')) map.China.count += 1;
     });
-    return counts;
+
+    return [
+      { id: 'Indonesia', name: 'Indonesian Favorites', flag: '🇮🇩', ...map.Indonesia },
+      { id: 'South Korea', name: 'Korean Ramyun & Noodles', flag: '🇰🇷', ...map['South Korea'] },
+      { id: 'Thailand', name: 'Thai Essentials & Sauces', flag: '🇹🇭', ...map.Thailand },
+      { id: 'China', name: 'Chinese Pantry & Vermicelli', flag: '🇨🇳', ...map.China },
+    ];
   }, [products]);
 
-  const importedCount = useMemo(() => {
-    return products.filter(p => p.origin && !p.origin.toLowerCase().includes('indonesia')).length;
-  }, [products]);
-
-  // 2. Interactive Catalog Preview Filter
-  const previewProducts = useMemo(() => {
-    return products.filter(p => {
-      const matchesCategory = previewCategory === 'all' || p.category === previewCategory;
-      let matchesOrigin = true;
-      if (previewOrigin === 'imported') {
-        matchesOrigin = Boolean(p.origin && !p.origin.toLowerCase().includes('indonesia'));
-      } else if (previewOrigin !== 'all') {
-        matchesOrigin = Boolean(p.origin && p.origin.toLowerCase().includes(previewOrigin.toLowerCase()));
-      }
-      const matchesSearch = !previewSearch || 
-        p.name.toLowerCase().includes(previewSearch.toLowerCase()) ||
-        p.brand.toLowerCase().includes(previewSearch.toLowerCase());
-      return matchesCategory && matchesOrigin && matchesSearch;
-    }).slice(0, 8);
-  }, [products, previewCategory, previewOrigin, previewSearch]);
+  const scrollBrandsTrack = (dir) => {
+    if (!brandTrackRef.current) return;
+    brandTrackRef.current.scrollBy({
+      left: dir * 560,
+      behavior: 'smooth',
+    });
+  };
 
   return (
     <div className="home-page">
-      {/* Hero Banner */}
-      <Hero />
+      {/* 1. Dark Editorial Hero Slider with Synchronized Official Banner & Wood Ledge */}
+      <Hero products={products} />
 
-      {/* Shop by Category */}
-      <section className="section" id="categories" style={{ backgroundColor: 'var(--color-bg)' }}>
+      {/* 2. "Our Brands" Section (Cool Light Gray Canvas + Square White Brand Tiles + < > Arrows) */}
+      <section className="editorial-brands-bg" style={{ padding: '4.5rem 0' }}>
         <div className="container">
-          <SectionHeading
-            eyebrow="Browse Our Aisles"
-            title="Shop by Category"
-            description="Explore our eight unified grocery categories spanning authentic Indonesian favorites and Asian imports."
-            actionLink="/products"
-            actionText={`View All ${products.length} Products`}
-          />
-          <CategoryGrid products={products} />
-        </div>
-      </section>
-
-      {/* Shop by Regional Origin (Pan-Asian Aisles) */}
-      <section className="section-tight" style={{ backgroundColor: '#FFFFFF', borderTop: '1px solid var(--color-border)', borderBottom: '1px solid var(--color-border)' }}>
-        <div className="container">
-          <SectionHeading
-            eyebrow="Pan-Asian Discovery"
-            title="Shop by Regional Origin"
-            description="Explore curated grocery specialties sourced from Indonesia, South Korea, Thailand, and China."
-            actionLink="/products?origin=imported"
-            actionText={`Explore Asian Imports (${importedCount})`}
-          />
-
-          <div 
+          <h2
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-              gap: 'var(--space-4)',
-              marginBottom: 'var(--space-6)'
+              textAlign: 'center',
+              fontSize: 'clamp(1.75rem, 3vw, 2.3rem)',
+              fontWeight: 800,
+              color: 'var(--color-text-main)',
+              marginBottom: '2.5rem',
             }}
           >
-            {REGION_CARDS.map((rc) => (
+            Our Brands
+          </h2>
+
+          {/* Horizontal Carousel Strip */}
+          <div
+            ref={brandTrackRef}
+            className="brands-carousel-track"
+            style={{
+              display: 'flex',
+              gap: '1.35rem',
+              overflowX: 'auto',
+              scrollBehavior: 'smooth',
+              paddingBottom: '0.75rem',
+              scrollbarWidth: 'none',
+            }}
+          >
+            {brands.slice(0, 18).map((brand) => (
               <Link
-                key={rc.id}
-                to={rc.link}
-                className="card"
+                key={brand.name}
+                to={`/products?brand=${encodeURIComponent(brand.name)}`}
+                className="editorial-tile"
                 style={{
-                  backgroundColor: rc.bg,
-                  borderColor: rc.border,
-                  borderRadius: 'var(--radius-lg)',
-                  padding: 'var(--space-5)',
-                  textDecoration: 'none',
+                  minWidth: '215px',
+                  width: '215px',
+                  height: '215px',
+                  flexShrink: 0,
+                  padding: '1.25rem',
                   display: 'flex',
                   flexDirection: 'column',
+                  alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: 'var(--space-3)',
-                  transition: 'all var(--transition-fast)'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-3px)';
-                  e.currentTarget.style.boxShadow = 'var(--shadow-card-hover)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = 'var(--shadow-card)';
+                  textDecoration: 'none',
+                  textAlign: 'center',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: '2rem' }}>{rc.flag}</span>
-                  <span 
+                <div
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    color: 'var(--color-text-secondary)',
+                  }}
+                >
+                  <span>{brand.flag} {brand.origin}</span>
+                  <span style={{ color: 'var(--color-primary)' }}>{brand.productCount} items</span>
+                </div>
+
+                {/* Brand Typographic Emblem + Sample Thumb */}
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.45rem',
+                    flex: 1,
+                  }}
+                >
+                  {brand.sampleImages[0] && (
+                    <img
+                      src={brand.sampleImages[0]}
+                      alt={brand.name}
+                      style={{
+                        width: '68px',
+                        height: '68px',
+                        objectFit: 'contain',
+                      }}
+                      loading="lazy"
+                    />
+                  )}
+                  <div
                     style={{
-                      fontSize: '0.72rem',
+                      fontSize: '1.15rem',
                       fontWeight: 800,
-                      backgroundColor: 'rgba(255, 255, 255, 0.85)',
-                      padding: '0.2rem 0.6rem',
-                      borderRadius: 'var(--radius-full)',
-                      color: 'var(--color-text-main)',
-                      border: '1px solid var(--color-border)'
+                      color: brand.accent || 'var(--color-primary)',
+                      letterSpacing: '-0.02em',
+                      lineHeight: 1.15,
                     }}
                   >
-                    {originCounts[rc.id] || 0} Products
-                  </span>
+                    {brand.name}
+                  </div>
                 </div>
 
-                <div>
-                  <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--color-text-main)', marginBottom: '0.2rem' }}>
-                    {rc.name}
-                  </h3>
-                  <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-secondary)', lineHeight: 1.4 }}>
-                    {rc.tagline}
-                  </p>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--color-primary)' }}>
-                  <span>Browse {rc.id}</span>
-                  <ArrowRight size={13} />
+                <div
+                  style={{
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    color: 'var(--color-text-secondary)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.25rem',
+                  }}
+                >
+                  <span>Shop Brand</span>
+                  <ArrowRight size={12} style={{ color: 'var(--color-primary)' }} />
                 </div>
               </Link>
             ))}
           </div>
-        </div>
-      </section>
 
-      {/* Customer Favorites */}
-      <section className="section" style={{ backgroundColor: 'var(--color-bg)' }}>
-        <div className="container">
-          <SectionHeading
-            eyebrow="Popular Asian Picks"
-            title="Customer Favorites"
-            description="Our best-loved items — verified and updated directly by our store administrators."
-            actionLink="/products"
-            actionText="Explore Entire Catalog"
-          />
-          <ProductGrid
-            products={customerFavorites}
-            loading={loading}
-            onViewDetails={(product) => setSelectedProduct(product)}
-          />
-        </div>
-      </section>
-
-      {/* Promo Banner */}
-      <section 
-        className="section-tight"
-        style={{
-          backgroundColor: 'var(--color-accent)',
-          color: 'var(--color-text-inverse)',
-          position: 'relative',
-          overflow: 'hidden'
-        }}
-      >
-        <div className="container">
-          <div 
+          {/* Bottom Row: View All Link + Circular < > Buttons matching Reference */}
+          <div
             style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
+              marginTop: '1.5rem',
               flexWrap: 'wrap',
-              gap: 'var(--space-6)',
-              padding: 'var(--space-4) 0'
+              gap: '1rem',
             }}
           >
-            <div style={{ maxWidth: '640px' }}>
-              <div 
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.45rem',
-                  backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                  padding: '0.25rem 0.65rem',
-                  borderRadius: 'var(--radius-full)',
-                  fontSize: 'var(--text-xs)',
-                  fontWeight: 700,
-                  marginBottom: 'var(--space-2)',
-                  color: '#FDE68A'
-                }}
-              >
-                <Flame size={14} />
-                <span>Authentic Asian Taste Guaranteed</span>
-              </div>
-              <h2 
-                style={{
-                  fontSize: 'clamp(1.75rem, 3vw, 2.35rem)',
-                  fontWeight: 800,
-                  color: '#FFFFFF',
-                  marginBottom: 'var(--space-2)'
-                }}
-              >
-                Bring Authentic Asian Flavors to Your Kitchen.
-              </h2>
-              <p 
-                style={{
-                  fontSize: 'var(--text-base)',
-                  color: 'rgba(255, 255, 255, 0.85)',
-                  lineHeight: 1.55
-                }}
-              >
-                From comforting instant noodles to aromatic curry pastes, sriracha, and savory snacks — discover the best of Asia at Toko Aysha Asian Market.
-              </p>
-            </div>
+            <Link
+              to="/brands"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                fontSize: '0.9rem',
+                fontWeight: 700,
+                color: 'var(--color-primary)',
+              }}
+            >
+              <span>View All {brands.length} Brands</span>
+              <ArrowRight size={16} />
+            </Link>
 
-            <div>
-              <Link 
-                to="/products"
-                className="btn btn-lg"
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+              <button
+                type="button"
+                onClick={() => scrollBrandsTrack(-1)}
+                aria-label="Scroll brands left"
                 style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '50%',
                   backgroundColor: '#FFFFFF',
-                  color: 'var(--color-accent)',
-                  fontWeight: 800,
-                  boxShadow: '0 4px 14px rgba(0, 0, 0, 0.15)'
+                  border: '1px solid rgba(0, 0, 0, 0.08)',
+                  color: 'var(--color-text-main)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
                 }}
               >
-                <span>Browse All {products.length} Products</span>
-                <ArrowRight size={18} />
-              </Link>
+                <ChevronLeft size={18} />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollBrandsTrack(1)}
+                aria-label="Scroll brands right"
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '50%',
+                  backgroundColor: '#FFFFFF',
+                  border: '1px solid rgba(0, 0, 0, 0.08)',
+                  color: 'var(--color-text-main)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
+                }}
+              >
+                <ChevronRight size={18} />
+              </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Asian Grocery Catalogue Interactive Preview with Official Store Banner Backdrop */}
-      <section 
-        className="section catalog-preview-section" 
-        style={{ 
-          position: 'relative',
-          backgroundColor: '#FFFFFF', 
-          borderTop: '1px solid var(--color-border)', 
-          borderBottom: '1px solid var(--color-border)',
-          backgroundImage: "linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.90) 50%, rgba(255, 255, 255, 0.97) 100%), url('/images/brand/banner.jpg')",
-          backgroundSize: 'cover',
-          backgroundPosition: 'center top',
-          backgroundRepeat: 'no-repeat'
-        }}
-      >
+      {/* 3. "Featured Products" Section (Marble Textured Background + 3-Col Showcase Cards + Side Chevrons) */}
+      <section className="editorial-marble-bg" style={{ padding: '4.75rem 0', borderBottom: '1px solid var(--color-border)' }}>
         <div className="container">
-          <SectionHeading
-            eyebrow="Asian Grocer Catalogue Preview"
-            title="Explore Our Products"
-            description="Quickly filter by category or regional origin to preview authentic grocery staples currently on our shelves."
-            actionLink="/products"
-            actionText="Go to Full Products Page"
-          />
-
-          {/* Interactive filter & search controls on homepage */}
-          <div 
+          <h2
             style={{
-              backgroundColor: 'var(--color-bg)',
-              borderRadius: 'var(--radius-lg)',
-              border: '1px solid var(--color-border)',
-              padding: 'var(--space-4)',
-              marginBottom: 'var(--space-6)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 'var(--space-3)'
+              textAlign: 'center',
+              fontSize: 'clamp(1.75rem, 3vw, 2.3rem)',
+              fontWeight: 800,
+              color: 'var(--color-text-main)',
+              marginBottom: '2.5rem',
             }}
           >
-            {/* Search Input for preview */}
-            <div style={{ position: 'relative', width: '100%' }}>
-              <input
-                type="text"
-                value={previewSearch}
-                onChange={(e) => setPreviewSearch(e.target.value)}
-                placeholder="Type to filter preview (e.g. Samyang, Shin Ramyun, Indomie, Coconut Milk)..."
-                aria-label="Filter preview"
-                className="input-text"
-                style={{
-                  paddingLeft: '2.5rem',
-                  fontSize: 'var(--text-sm)',
-                  borderRadius: 'var(--radius-full)',
-                  backgroundColor: '#FFFFFF'
-                }}
-              />
-              <Search 
-                size={16} 
-                style={{
-                  position: 'absolute',
-                  left: '1rem',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  color: 'var(--color-text-secondary)',
-                  pointerEvents: 'none'
-                }}
-              />
-            </div>
+            Featured Products
+          </h2>
 
-            {/* Quick origin selector row */}
-            <div 
+          {loading && featuredProducts.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '3rem 0', color: 'var(--color-text-secondary)' }}>
+              Loading featured Asian products...
+            </div>
+          ) : (
+            <div
               style={{
+                position: 'relative',
                 display: 'flex',
-                gap: '0.4rem',
-                overflowX: 'auto',
-                paddingBottom: '0.2rem',
-                WebkitOverflowScrolling: 'touch'
+                alignItems: 'center',
+                gap: '1rem',
               }}
             >
-              {[
-                { id: 'all', label: 'All Asian Items' },
-                { id: 'Indonesia', label: '🇮🇩 Indonesia' },
-                { id: 'imported', label: '🥢 Asian Imports' },
-                { id: 'South Korea', label: '🇰🇷 South Korea' },
-                { id: 'Thailand', label: '🇹🇭 Thailand' },
-                { id: 'Sri Lanka', label: '🇱🇰 Sri Lanka' },
-                { id: 'China', label: '🇨🇳 China' }
-              ].map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setPreviewOrigin(opt.id)}
-                  style={{
-                    padding: '0.3rem 0.75rem',
-                    borderRadius: 'var(--radius-full)',
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    border: previewOrigin === opt.id ? '1.5px solid var(--color-accent)' : '1px solid var(--color-border)',
-                    backgroundColor: previewOrigin === opt.id ? 'var(--color-accent)' : '#FFFFFF',
-                    color: previewOrigin === opt.id ? '#FFFFFF' : 'var(--color-text-main)',
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap'
-                  }}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Quick category pills row */}
-            <div 
-              style={{
-                display: 'flex',
-                gap: '0.4rem',
-                overflowX: 'auto',
-                paddingBottom: '0.2rem',
-                WebkitOverflowScrolling: 'touch'
-              }}
-            >
+              {/* Left Chevron */}
               <button
                 type="button"
-                onClick={() => setPreviewCategory('all')}
+                onClick={() => setFeaturedPage((p) => (p <= 0 ? maxFeaturedPage : p - 1))}
+                aria-label="Previous featured products"
+                className="featured-side-arrow"
                 style={{
-                  padding: '0.35rem 0.85rem',
-                  borderRadius: 'var(--radius-full)',
-                  fontSize: 'var(--text-xs)',
-                  fontWeight: 700,
-                  border: previewCategory === 'all' 
-                    ? '1.5px solid var(--color-primary)' 
-                    : '1.5px solid var(--color-border)',
-                  backgroundColor: previewCategory === 'all' ? 'var(--color-primary)' : '#FFFFFF',
-                  color: previewCategory === 'all' ? '#FFFFFF' : 'var(--color-text-main)',
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--color-text-secondary)',
                   cursor: 'pointer',
-                  whiteSpace: 'nowrap'
+                  padding: '0.5rem',
+                  flexShrink: 0,
                 }}
               >
-                All Categories ({products.length})
+                <ChevronLeft size={26} />
               </button>
 
-              {categories.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setPreviewCategory(c.id)}
-                  style={{
-                    padding: '0.35rem 0.85rem',
-                    borderRadius: 'var(--radius-full)',
-                    fontSize: 'var(--text-xs)',
-                    fontWeight: 700,
-                    border: previewCategory === c.id 
-                      ? `1.5px solid ${c.color}` 
-                      : '1.5px solid var(--color-border)',
-                    backgroundColor: previewCategory === c.id ? c.color : '#FFFFFF',
-                    color: previewCategory === c.id ? '#FFFFFF' : 'var(--color-text-main)',
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap'
-                  }}
-                >
-                  {c.name}
-                </button>
-              ))}
+              {/* 3-Column Sharp/Minimal White Showcase Cards matching Reference */}
+              <div
+                className="featured-three-col"
+                style={{
+                  flex: 1,
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3, 1fr)',
+                  gap: '1.75rem',
+                }}
+              >
+                {currentFeaturedSlice.map((product) => (
+                  <div
+                    key={product.id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedProduct(product)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedProduct(product);
+                      }
+                    }}
+                    className="editorial-tile"
+                    style={{
+                      padding: '1.75rem 1.5rem 2rem',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      textAlign: 'center',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '100%',
+                        maxWidth: '240px',
+                        marginBottom: '1.25rem',
+                      }}
+                    >
+                      <ProductImage product={product} aspectRatio="1/1" />
+                    </div>
+
+                    <div
+                      style={{
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        color: 'var(--color-primary)',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.06em',
+                        marginBottom: '0.35rem',
+                      }}
+                    >
+                      {getCountryFlag(product.origin)} {product.brand}
+                    </div>
+
+                    <h3
+                      style={{
+                        fontSize: '1.08rem',
+                        fontWeight: 800,
+                        color: 'var(--color-text-main)',
+                        lineHeight: 1.3,
+                        marginBottom: '0.3rem',
+                      }}
+                    >
+                      {product.name}
+                    </h3>
+
+                    {product.packageSize && (
+                      <div
+                        style={{
+                          fontSize: '0.95rem',
+                          fontWeight: 700,
+                          color: 'var(--color-text-secondary)',
+                        }}
+                      >
+                        {product.packageSize}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* Right Chevron */}
+              <button
+                type="button"
+                onClick={() => setFeaturedPage((p) => (p >= maxFeaturedPage ? 0 : p + 1))}
+                aria-label="Next featured products"
+                className="featured-side-arrow"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--color-text-secondary)',
+                  cursor: 'pointer',
+                  padding: '0.5rem',
+                  flexShrink: 0,
+                }}
+              >
+                <ChevronRight size={26} />
+              </button>
             </div>
-          </div>
+          )}
 
-          {/* Product Grid Preview */}
-          <ProductGrid
-            products={previewProducts}
-            loading={loading}
-            onViewDetails={(product) => setSelectedProduct(product)}
-            onResetFilters={() => {
-              setPreviewCategory('all');
-              setPreviewOrigin('all');
-              setPreviewSearch('');
-            }}
-          />
-
-          <div style={{ textAlign: 'center', marginTop: 'var(--space-8)' }}>
-            <Link 
+          {/* Centered Explore Full Catalog CTA */}
+          <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>
+            <Link
               to="/products"
-              className="btn btn-primary btn-lg"
+              className="btn btn-primary"
               style={{
-                boxShadow: '0 4px 14px rgba(123, 17, 26, 0.25)'
+                borderRadius: '4px',
+                padding: '0.85rem 2rem',
+                fontSize: '0.92rem',
               }}
             >
-              <span>View All {products.length} Products</span>
-              <ArrowRight size={18} />
+              <span>Browse Full Catalog ({products.length} Products)</span>
+              <ArrowRight size={17} />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* About Store Teaser */}
-      <section className="section" style={{ backgroundColor: 'var(--color-bg)' }}>
+      {/* 4. Browse by Grocery Aisle & Pan-Asian Origin */}
+      <section className="section" style={{ backgroundColor: '#FFFFFF' }}>
         <div className="container">
-          <div 
+          <div
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-              gap: 'var(--space-10)',
-              alignItems: 'center'
+              display: 'flex',
+              alignItems: 'flex-end',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '1rem',
+              marginBottom: '2rem',
             }}
           >
             <div>
-              <span className="eyebrow">Our Story</span>
-              <h2 style={{ fontSize: 'clamp(1.75rem, 3vw, 2.3rem)', fontWeight: 800, marginBottom: 'var(--space-4)' }}>
-                Bringing the Flavors of Asia Closer
+              <span className="eyebrow">Supermarket Categories</span>
+              <h2 style={{ fontSize: 'clamp(1.65rem, 2.8vw, 2.2rem)', fontWeight: 800 }}>
+                Explore Our Aisles
               </h2>
-              <p style={{ fontSize: 'var(--text-base)', color: 'var(--color-text-secondary)', lineHeight: 1.6, marginBottom: 'var(--space-4)' }}>
-                Toko Aysha Asian Market is your neighborhood grocery hub for authentic Asian foods, familiar comfort meals, and everyday ingredients. From spicy Korean ramyun and authentic Indonesian rendang to Thai curries and Chinese bean vermicelli, we bring the vibrant market experience directly to you.
-              </p>
-              <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-secondary)', lineHeight: 1.6, marginBottom: 'var(--space-6)' }}>
-                We curate direct imports of original national brands, ensuring uncompromised authenticity in flavor, ingredients, and quality across every aisle.
-              </p>
-
-              <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-                <Link to="/about" className="btn btn-secondary">
-                  <span>Learn More About Us</span>
-                  <ArrowRight size={16} />
-                </Link>
-                <Link to="/visit-us" className="btn btn-outline">
-                  <Store size={16} />
-                  <span>Store Hours & Location</span>
-                </Link>
-              </div>
             </div>
-
-            {/* Visual Value Cards */}
-            <div 
+            <Link
+              to="/products"
               style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(2, 1fr)',
-                gap: 'var(--space-4)'
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                fontSize: '0.9rem',
+                fontWeight: 700,
+                color: 'var(--color-primary)',
               }}
             >
-              <div 
-                className="card" 
-                style={{ 
-                  padding: 'var(--space-5)', 
-                  backgroundColor: '#FFFFFF',
-                  borderColor: 'var(--color-border)'
-                }}
-              >
-                <div style={{ color: 'var(--color-primary)', marginBottom: 'var(--space-2)' }}>
-                  <ShieldCheck size={28} />
-                </div>
-                <h4 style={{ fontSize: '1rem', fontWeight: 800, marginBottom: '0.25rem' }}>100% Authentic</h4>
-                <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-secondary)' }}>
-                  Verified packaging and ingredients directly imported from Indonesia, Korea, Thailand, and China.
-                </p>
-              </div>
+              <span>All Categories</span>
+              <ArrowRight size={16} />
+            </Link>
+          </div>
 
-              <div 
-                className="card" 
-                style={{ 
-                  padding: 'var(--space-5)', 
-                  backgroundColor: 'var(--color-accent-light)',
-                  borderColor: 'var(--color-border)'
-                }}
-              >
-                <div style={{ color: 'var(--color-accent)', marginBottom: 'var(--space-2)' }}>
-                  <ShoppingBag size={28} />
-                </div>
-                <h4 style={{ fontSize: '1rem', fontWeight: 800, marginBottom: '0.25rem' }}>Pan-Asian Pantry</h4>
-                <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-secondary)' }}>
-                  From comfort instant noodles to Thai coconut milks, sambals, and soothing teas.
-                </p>
-              </div>
+          <CategoryGrid products={products} />
 
-              <div 
-                className="card" 
-                style={{ 
-                  padding: 'var(--space-5)', 
-                  backgroundColor: 'var(--color-primary-light)',
-                  borderColor: 'var(--color-border)'
-                }}
-              >
-                <div style={{ color: 'var(--color-primary)', marginBottom: 'var(--space-2)' }}>
-                  <Globe2 size={28} />
-                </div>
-                <h4 style={{ fontSize: '1rem', fontWeight: 800, marginBottom: '0.25rem' }}>Diverse Aisles</h4>
-                <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-secondary)' }}>
-                  {products.length} carefully verified products spanning 8 supermarket grocery categories.
-                </p>
+          {/* Pan-Asian Regional Origins Bar */}
+          <div style={{ marginTop: '3.5rem', paddingTop: '2.5rem', borderTop: '1px solid var(--color-border)' }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '1rem',
+                marginBottom: '1.5rem',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Globe2 size={20} style={{ color: 'var(--color-primary)' }} />
+                <h3 style={{ fontSize: '1.25rem', fontWeight: 800 }}>Shop by Regional Origin</h3>
               </div>
+              <Link
+                to="/products?origin=imported"
+                style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--color-primary)' }}
+              >
+                Explore All Asian Imports →
+              </Link>
+            </div>
 
-              <div 
-                className="card" 
-                style={{ 
-                  padding: 'var(--space-5)', 
-                  backgroundColor: '#FFFFFF',
-                  borderColor: 'var(--color-border)'
-                }}
-              >
-                <div style={{ color: 'var(--color-accent)', marginBottom: 'var(--space-2)' }}>
-                  <Store size={28} />
-                </div>
-                <h4 style={{ fontSize: '1rem', fontWeight: 800, marginBottom: '0.25rem' }}>Walk-in Friendly</h4>
-                <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-secondary)' }}>
-                  Real physical store with welcoming service, weekly restocks, and in-person assistance.
-                </p>
-              </div>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+                gap: '1rem',
+              }}
+            >
+              {regionStats.map((reg) => (
+                <Link
+                  key={reg.id}
+                  to={`/products?origin=${encodeURIComponent(reg.id)}`}
+                  className="editorial-tile"
+                  style={{
+                    padding: '1.25rem',
+                    textDecoration: 'none',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: '0.6rem',
+                    borderTop: '3px solid var(--color-primary)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span style={{ fontSize: '1.75rem' }}>{reg.flag}</span>
+                    <span
+                      style={{
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        color: 'var(--color-primary)',
+                        backgroundColor: 'var(--color-primary-light)',
+                        padding: '0.2rem 0.6rem',
+                        borderRadius: '2px',
+                      }}
+                    >
+                      {reg.count} items
+                    </span>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--color-text-main)' }}>
+                      {reg.name}
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--color-text-secondary)', marginTop: '0.2rem' }}>
+                      {reg.tagline}
+                    </div>
+                  </div>
+                </Link>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Store Location & Information */}
-      <section className="section" id="visit" style={{ backgroundColor: '#FFFFFF', borderTop: '1px solid var(--color-border)' }}>
+      {/* 5. Wholesale & Retail / Partnering Editorial Split (Inspired by Oriental Merchant Partnering Page) */}
+      <section
+        className="section"
+        style={{
+          backgroundColor: 'var(--color-bg)',
+          borderTop: '1px solid var(--color-border)',
+          borderBottom: '1px solid var(--color-border)',
+        }}
+      >
         <div className="container">
-          <SectionHeading
-            eyebrow="Plan Your Visit"
-            title="Store Location & Hours"
-            description="Come explore our aisles in person. Check our location guidelines, operating hours, and helpful visitor tips."
-            actionLink="/visit-us"
-            actionText="View Complete Store Guide"
-          />
+          <div
+            className="editorial-split-grid"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: 'var(--space-10)',
+              alignItems: 'center',
+            }}
+          >
+            {/* Left Editorial Narrative */}
+            <div>
+              <span className="eyebrow">Wholesale & Retail Sales • Χονδρική & Λιανική Πώληση</span>
+              <h2
+                style={{
+                  fontSize: 'clamp(1.75rem, 3vw, 2.35rem)',
+                  fontWeight: 800,
+                  marginBottom: '1rem',
+                  lineHeight: 1.2,
+                }}
+              >
+                Trusted Asian Supply in the Heart of Athens
+              </h2>
+              <p
+                style={{
+                  fontSize: '0.98rem',
+                  color: 'var(--color-text-secondary)',
+                  lineHeight: 1.7,
+                  marginBottom: '1.25rem',
+                }}
+              >
+                Whether you are shopping for authentic family meals at home or sourcing carton quantities for restaurants, catering kitchens, and neighborhood shops across Greece, Toko Aysha delivers verified quality directly from Indonesia, South Korea, Thailand, and China.
+              </p>
+
+              {/* Framed Banner Miniature */}
+              <div
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  padding: '0.45rem',
+                  border: '1px solid var(--color-border)',
+                  borderRadius: '3px',
+                  boxShadow: 'var(--shadow-sm)',
+                  marginBottom: '1.5rem',
+                }}
+              >
+                <img
+                  src="/images/brand/banner.jpg"
+                  alt="Toko Aysha Official Store Banner"
+                  style={{ width: '100%', height: 'auto', display: 'block' }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+                <Link
+                  to="/wholesale"
+                  className="btn btn-primary"
+                  style={{ borderRadius: '4px' }}
+                >
+                  <Handshake size={17} />
+                  <span>Wholesale & Partnering</span>
+                </Link>
+                <Link
+                  to="/about"
+                  className="btn btn-secondary"
+                  style={{ borderRadius: '4px' }}
+                >
+                  <span>Our Company Story</span>
+                  <ArrowRight size={16} />
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Shaded Editorial Feature Box (Exact Oriental Merchant Callout Style) */}
+            <div
+              style={{
+                backgroundColor: 'var(--color-editorial-box)',
+                padding: '2.5rem 2.25rem',
+                borderRadius: '3px',
+                borderLeft: '4px solid var(--color-primary)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '1.5rem',
+              }}
+            >
+              {[
+                {
+                  title: 'Halal Indonesia Certified Selection',
+                  desc: 'Dedicated sourcing of trusted Halal-certified sauces, noodles, seasonings, and packaged meals for peace of mind.',
+                },
+                {
+                  title: 'Wholesale & Retail Readiness',
+                  desc: 'Flexible purchasing from single pantry bottles to full carton boxes for restaurants, hotels, and Asian grocery partners.',
+                },
+                {
+                  title: 'Authentic Regional Brands',
+                  desc: `Over ${brands.length} respected Asian brands stocked consistently at our Amerikis Square store in Athens.`,
+                },
+                {
+                  title: 'Responsive Local Support',
+                  desc: `Direct phone (${storeConfig.contact.phone}), WhatsApp (${storeConfig.contact.whatsapp}), and email (${storeConfig.contact.email}) assistance.`,
+                },
+              ].map((pillar) => (
+                <div key={pillar.title} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem' }}>
+                  <CheckCircle2
+                    size={20}
+                    style={{ color: 'var(--color-primary)', flexShrink: 0, marginTop: '2px' }}
+                  />
+                  <div>
+                    <h3
+                      style={{
+                        fontSize: '1.02rem',
+                        fontWeight: 800,
+                        color: 'var(--color-text-main)',
+                        marginBottom: '0.25rem',
+                      }}
+                    >
+                      {pillar.title}
+                    </h3>
+                    <p style={{ fontSize: '0.88rem', color: '#475569', lineHeight: 1.55 }}>
+                      {pillar.desc}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Store Location, Google Maps & Contact */}
+      <section className="section" id="visit" style={{ backgroundColor: '#FFFFFF' }}>
+        <div className="container">
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'flex-end',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '1rem',
+              marginBottom: '2rem',
+            }}
+          >
+            <div>
+              <span className="eyebrow">Plan Your Visit</span>
+              <h2 style={{ fontSize: 'clamp(1.65rem, 2.8vw, 2.2rem)', fontWeight: 800 }}>
+                Visit Our Athens Store
+              </h2>
+            </div>
+            <Link
+              to="/visit-us"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                fontSize: '0.9rem',
+                fontWeight: 700,
+                color: 'var(--color-primary)',
+              }}
+            >
+              <Store size={16} />
+              <span>Store Guide & Inquiry Form</span>
+            </Link>
+          </div>
+
           <StoreInfo />
         </div>
       </section>
 
-      {/* Product Detail Modal */}
+      {/* Product Detail Quick Modal */}
       {selectedProduct && (
         <ProductDetailModal
           product={selectedProduct}
           onClose={() => setSelectedProduct(null)}
         />
       )}
+
+      <style>{`
+        .brands-carousel-track::-webkit-scrollbar {
+          display: none;
+        }
+        @media (max-width: 900px) {
+          .featured-three-col {
+            grid-template-columns: 1fr !important;
+          }
+          .editorial-split-grid {
+            grid-template-columns: 1fr !important;
+          }
+          .featured-side-arrow {
+            display: none !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }

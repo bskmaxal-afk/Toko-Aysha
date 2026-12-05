@@ -29,6 +29,15 @@
   --color-warning: #C26308;
   --color-warning-bg: #FEF3C7;
 
+  /* Editorial Redesign Tokens (Oriental Merchant Inspired + Toko Aysha Palette) */
+  --color-editorial-dark: #1E1D20;    /* Dark textured slate-charcoal backdrop */
+  --color-editorial-dark-deep: #141316;
+  --color-editorial-taupe: #7D6360;   /* Search overlay & notched filter bar tone */
+  --color-editorial-taupe-dark: #68504D;
+  --color-editorial-gray: #EAECEF;    /* Clean cool gray canvas for Our Brands */
+  --color-editorial-box: #DFE5EC;     /* Editorial slate callout card (Wholesale/About) */
+  --color-editorial-footer: #2C2C2C;  /* Dark charcoal footer */
+
   /* Typography */
   --font-family-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-family-body: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
