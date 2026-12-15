@@ -1,9 +1,9 @@
 :root {
   /* Brand Color Palette - Inspired by Toko Aysha Official Logo & Banner */
-  --color-primary: #7B111A;           /* Deep Burgundy / Maroon (from monogram logo) */
-  --color-primary-hover: #5E0D14;     /* Rich Dark Wine */
-  --color-primary-light: #FBF2F3;     /* Soft rose/maroon tinted cream */
-  --color-primary-subtle: #F3DADB;    /* Subtle maroon tint for pills/borders */
+  --color-primary: #A8323C;           /* Brighter Burgundy / Maroon */
+  --color-primary-hover: #8C2630;     /* Accessible deeper wine for hover */
+  --color-primary-light: #FFF3F3;     /* Soft rose tint */
+  --color-primary-subtle: #F7DDE0;    /* Subtle maroon tint for pills/borders */
 
   --color-bg: #FAF7F2;                /* Warm Asian Market Cream */
   --color-bg-alt: #F2ECE2;            /* Warm Neutral Stone */
@@ -30,13 +30,13 @@
   --color-warning-bg: #FEF3C7;
 
   /* Editorial Redesign Tokens (Oriental Merchant Inspired + Toko Aysha Palette) */
-  --color-editorial-dark: #1E1D20;    /* Dark textured slate-charcoal backdrop */
-  --color-editorial-dark-deep: #141316;
-  --color-editorial-taupe: #7D6360;   /* Search overlay & notched filter bar tone */
-  --color-editorial-taupe-dark: #68504D;
-  --color-editorial-gray: #EAECEF;    /* Clean cool gray canvas for Our Brands */
-  --color-editorial-box: #DFE5EC;     /* Editorial slate callout card (Wholesale/About) */
-  --color-editorial-footer: #2C2C2C;  /* Dark charcoal footer */
+  --color-editorial-dark: #51464A;    /* Lighter warm charcoal backdrop */
+  --color-editorial-dark-deep: #40373A;
+  --color-editorial-taupe: #A47772;   /* Brighter warm rose-taupe */
+  --color-editorial-taupe-dark: #855F5B;
+  --color-editorial-gray: #F3F1EF;    /* Warm light canvas for Our Brands */
+  --color-editorial-box: #F2E9E5;     /* Warm light callout card */
+  --color-editorial-footer: #51464A;  /* Warm charcoal footer */
 
   /* Typography */
   --font-family-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
