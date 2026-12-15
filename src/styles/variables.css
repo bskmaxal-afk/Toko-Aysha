@@ -32,10 +32,10 @@
   /* Editorial Redesign Tokens (Oriental Merchant Inspired + Toko Aysha Palette) */
   --color-editorial-dark: #51464A;    /* Lighter warm charcoal backdrop */
   --color-editorial-dark-deep: #40373A;
-  --color-editorial-taupe: #A47772;   /* Brighter warm rose-taupe */
-  --color-editorial-taupe-dark: #855F5B;
-  --color-editorial-gray: #F3F1EF;    /* Warm light canvas for Our Brands */
-  --color-editorial-box: #F2E9E5;     /* Warm light callout card */
+  --color-editorial-taupe: #829989;   /* Muted sage accent for content sections */
+  --color-editorial-taupe-dark: #617969;
+  --color-editorial-gray: #EDF2EC;    /* Soft sage canvas, distinct from header/footer */
+  --color-editorial-box: #E2EBE2;     /* Pale sage callout card */
   --color-editorial-footer: #51464A;  /* Warm charcoal footer */
 
   /* Typography */
