@@ -436,7 +436,7 @@ export default function Home() {
       </section>
 
       {/* 4. Browse by Grocery Aisle & Pan-Asian Origin */}
-      <section className="section" style={{ backgroundColor: '#FFFFFF' }}>
+      <section className="section editorial-aisles-bg">
         <div className="container">
           <div
             style={{
